@@ -29,7 +29,7 @@ export function RecommendationsBlock({ block }: { block: RecommendationsBlockDat
     <ProductRecommendations
       title={block.heading}
       subtitle={block.subheading}
-      collection={block.lytics_collection || 'PRODUCTS'}
+      collection={block.lytics_collection || 'products'}
       // Cap at 4 so the rail is always a single row on desktop (lg:grid-cols-4),
       // regardless of the CMS limit field.
       limit={Math.min(block.limit ?? 4, 4)}

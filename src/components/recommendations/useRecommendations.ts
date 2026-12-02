@@ -48,11 +48,23 @@ interface Options {
   fill?: boolean;
 }
 
-// Lytics content collections on aid 8083 (verified to return product docs).
-const COLLECTION_FALLBACKS = ['PRODUCTS', 'Documents With Images', 'Default Recommendation Collection'];
+// Lytics content collections on aid 8083, by SLUG (shown under each name in Lytics > Content > Collections).
+// The recommend endpoint filters by `contentsegment` (a collection's slug or id). It ignores `collection`,
+// and answers as if no collection was named: measured 2026-12-02, `collection=PRODUCTS` returned 1 page
+// while `contentsegment=products` returned all 16 products. The display name 400s.
+const COLLECTION_FALLBACKS = ['products', 'all_documents_with_images', 'default_recommendations'];
+// Older entries hold the display name; map those to the slug.
+const SLUG_BY_NAME: Record<string, string> = {
+  PRODUCTS: 'products',
+  'Documents With Images': 'all_documents_with_images',
+  'Default Recommendation Collection': 'default_recommendations',
+  'All Documents': 'all_documents',
+  'Recently Classified Documents': 'recently_classified_documents',
+};
+const toSlug = (c: string) => SLUG_BY_NAME[c] || c;
 // For cold-start (new visitor, no affinity) recommend() can return only static
 // pages; shuffling against the broadest collection reliably surfaces products.
-const SHUFFLE_FALLBACKS = ['All Documents', 'PRODUCTS', 'Default Recommendation Collection'];
+const SHUFFLE_FALLBACKS = ['all_documents', 'products', 'default_recommendations'];
 
 function productImage(p: any): string | undefined {
   const f = p?.featured_image;
@@ -75,7 +87,7 @@ function topicsFor(category?: string, tags?: string[]): string[] {
 }
 
 export function useRecommendations({
-  collection = 'PRODUCTS',
+  collection = 'products',
   limit = 8,
   visited,
   shuffle,
@@ -123,7 +135,7 @@ export function useRecommendations({
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const sleep = (ms: number) => new Promise<void>((r) => timers.push(setTimeout(r, ms)));
-    const affinityColls = Array.from(new Set([collection, ...COLLECTION_FALLBACKS])).filter(Boolean);
+    const affinityColls = Array.from(new Set([toSlug(collection), ...COLLECTION_FALLBACKS])).filter(Boolean);
     // Request a LARGE candidate set, not just `limit`. Static pages (about,
     // shipping, blog, etc.) often outrank products for a cold visitor, so a small
     // limit returns only those and zero products. Pull a deep set, then filter to
@@ -135,7 +147,7 @@ export function useRecommendations({
         let done = false;
         // Generous timeout: jstag.recommend can be slow on a cold tag / first call.
         const t = setTimeout(() => !done && ((done = true), resolve({ coll, items: [] })), 6000);
-        const opts: any = { collection: coll, limit: want };
+        const opts: any = { contentsegment: coll, limit: want };
         if (visited !== undefined) opts.visited = visited;
         if (forceShuffle) opts.shuffle = true;
         else if (shuffle !== undefined) opts.shuffle = shuffle;
