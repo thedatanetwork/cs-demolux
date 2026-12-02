@@ -7,6 +7,7 @@ import { CartProvider } from '@/contexts/CartContext'
 import { PersonalizeProvider } from '@/contexts/PersonalizeContext'
 import { ContentstackLivePreviewProvider } from '@/components/ContentstackLivePreviewProvider'
 import LyticsTracker from '@/components/LyticsTracker'
+import AffinityFromLink from '@/components/personalize/AffinityFromLink'
 import PathforaStyleFix from '@/components/PathforaStyleFix'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { organizationSchema, webSiteSchema } from '@/lib/structured-data'
@@ -101,6 +102,10 @@ export default async function RootLayout({
               {/* LyticsTracker handles SPA route changes for Lytics (via Launch) or GTM */}
               <Suspense fallback={null}>
                 <LyticsTracker />
+              </Suspense>
+              {/* ?affinity= campaign links set the Personalize audience attribute */}
+              <Suspense fallback={null}>
+                <AffinityFromLink />
               </Suspense>
               {/* Strip Pathfora inline styles so our CSS can take effect */}
               <PathforaStyleFix />
