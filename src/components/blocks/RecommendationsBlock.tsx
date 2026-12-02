@@ -20,21 +20,22 @@ export interface RecommendationsBlockData {
   shuffle?: boolean;
   placement?: string;
   background?: 'white' | 'gray';
+  top_up_from_catalog?: boolean;
   $?: Record<string, any>; // live-preview editable tags
 }
 
 export function RecommendationsBlock({ block }: { block: RecommendationsBlockData }) {
   return (
     <ProductRecommendations
-      title={block.heading || 'Recommended for you'}
+      title={block.heading}
       subtitle={block.subheading}
       collection={block.lytics_collection || 'PRODUCTS'}
       // Cap at 4 so the rail is always a single row on desktop (lg:grid-cols-4),
       // regardless of the CMS limit field.
       limit={Math.min(block.limit ?? 4, 4)}
-      // Always present a full row: show Lytics recs first, then backfill from the
-      // real catalog so the rail is exactly 4 cards (never 3, never 5+).
-      fill
+      // CMS field "Fill empty slots from the catalog". Off by default: the rail shows only what
+      // Lytics recommends, so an empty content store reads as an empty rail, not a healthy one.
+      fill={block.top_up_from_catalog === true}
       // CMS field "Exclude Already-Viewed" (block.visited) is a human toggle, but
       // jstag's `visited` param is inverted: `visited:false` EXCLUDES already-viewed.
       // So map ON -> false (exclude); OFF -> undefined (omit = include everything).

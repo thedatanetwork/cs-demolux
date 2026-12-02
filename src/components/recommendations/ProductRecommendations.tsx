@@ -39,7 +39,7 @@ function whyLine(item: RankedProduct): string {
 }
 
 export default function ProductRecommendations({
-  title = 'Recommended for you',
+  title,
   subtitle,
   collection = 'PRODUCTS',
   limit = 8,
@@ -94,7 +94,7 @@ export default function ProductRecommendations({
     return shell(
       <>
         <div className="mb-6">
-          <h2 className="font-heading text-2xl md:text-3xl font-bold text-gray-900">{title}</h2>
+          {title && <h2 className="font-heading text-2xl md:text-3xl font-bold text-gray-900">{title}</h2>}
           {subtitle && <p className="text-gray-600 mt-1">{subtitle}</p>}
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" aria-hidden="true">
@@ -202,7 +202,7 @@ export default function ProductRecommendations({
   const header = (
     <div className="flex items-start justify-between gap-4 mb-6">
       <div>
-        <h2 className="font-heading text-2xl md:text-3xl font-bold text-gray-900">{title}</h2>
+        {title && <h2 className="font-heading text-2xl md:text-3xl font-bold text-gray-900">{title}</h2>}
         {subtitle && <p className="text-gray-600 mt-1">{subtitle}</p>}
         {showDetails && (
           <p className="text-xs text-gray-500 mt-2">
