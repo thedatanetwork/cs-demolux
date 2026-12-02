@@ -63,6 +63,14 @@ export default function RecommendApiExplorer() {
   const [excludeViewed, setExcludeViewed] = useState(false);
   const [tab, setTab] = useState<'js' | 'http' | 'server'>('js');
   const [view, setView] = useState<'cards' | 'json'>('cards');
+  const [names, setNames] = useState<Record<string, { title: string; price?: number }>>({});
+  useEffect(() => {
+    fetch('/api/products').then((r) => r.json()).then((d) => {
+      const m: Record<string, { title: string; price?: number }> = {};
+      for (const p of d.products || []) if (p?.url) m[p.url] = { title: p.title, price: p.price };
+      setNames(m);
+    }).catch(() => {});
+  }, []);
   const [state, setState] = useState<{ status?: number; ms?: number; docs?: Doc[]; raw?: unknown; error?: string; running?: boolean }>({});
 
   useEffect(() => {
@@ -228,7 +236,14 @@ export default function RecommendApiExplorer() {
                           )}
                           <div className="p-3 min-w-0 flex-1">
                             <div className="flex items-center gap-2 text-[11px] text-slate-500"><span className="font-mono">#{i + 1}</span><span className="truncate font-mono">{path(d.url)}</span></div>
-                            <p className="mt-1 text-sm font-semibold text-white line-clamp-2">{d.title}</p>
+                            {names[path(d.url)] ? (
+                              <>
+                                <p className="mt-1 text-sm font-semibold text-white truncate">{names[path(d.url)].title}</p>
+                                <p className="text-xs text-slate-400 line-clamp-1">{d.title}</p>
+                              </>
+                            ) : (
+                              <p className="mt-1 text-sm font-semibold text-white line-clamp-2">{d.title}</p>
+                            )}
                             <div className="mt-2 flex items-center gap-2">
                               <div className="h-1.5 flex-1 rounded bg-white/10"><div className="h-1.5 rounded bg-violet-400" style={{ width: `${pct}%` }} /></div>
                               <span className="text-[11px] font-mono text-violet-200">{pct}% match</span>
