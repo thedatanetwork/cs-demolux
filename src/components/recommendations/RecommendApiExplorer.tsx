@@ -72,6 +72,7 @@ export default function RecommendApiExplorer() {
     }).catch(() => {});
   }, []);
   const [state, setState] = useState<{ status?: number; ms?: number; docs?: Doc[]; raw?: unknown; error?: string; running?: boolean }>({});
+  const [runs, setRuns] = useState(0);
 
   useEffect(() => {
     let tries = 0;
@@ -104,14 +105,17 @@ export default function RecommendApiExplorer() {
       const raw = await r.json();
       const docs: Doc[] = (raw?.data || []).map((d: Doc) => ({ ...d, url: d.url?.startsWith('http') ? d.url : `https://${d.url}` }));
       setState({ status: r.status, ms: Math.round(performance.now() - t0), docs, raw });
+      setRuns((n) => n + 1);
     } catch (e: any) {
       setState({ error: String(e?.message || e) });
     }
   }, [url]);
 
+  // No request on load: the panel stays empty until Send, so the answer visibly arrives.
+  // Changing the request clears the old answer rather than leaving one that no longer matches.
   useEffect(() => {
-    if (url) void run();
-  }, [url, run]);
+    setState({});
+  }, [url]);
 
   const collMeta = COLLECTIONS.find((c) => c.slug === coll)!;
   const path = (u: string) => u.replace(/^https?:\/\/[^/]+/, '');
@@ -223,13 +227,19 @@ export default function RecommendApiExplorer() {
               </div>
               <div className="p-6 overflow-auto max-h-[760px]">
                 {state.error && <p className="text-rose-300 text-sm">{state.error}</p>}
+                {!state.error && !state.docs && (
+                  <p data-test="empty" className="py-16 text-center text-sm text-slate-500">
+                    {state.running ? 'Asking Lytics…' : 'Press Send request to ask Lytics for this visitor’s picks.'}
+                  </p>
+                )}
                 {view === 'json' && state.raw !== undefined && <Json value={state.raw} />}
                 {view === 'cards' && state.docs && (
-                  <ol className="grid grid-cols-2 gap-4">
+                  <ol key={runs} className="grid grid-cols-2 gap-4">
+                    <style>{'@keyframes recIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'}</style>
                     {state.docs.map((d, i) => {
                       const pct = Math.round((d.confidence ?? 0) * 100);
                       return (
-                        <li key={d.url} className="rounded-xl bg-[#0b0d12] ring-1 ring-white/10 overflow-hidden flex">
+                        <li key={d.url} style={{ animation: `recIn .35s ease-out ${i * 60}ms both` }} className="rounded-xl bg-[#0b0d12] ring-1 ring-white/10 overflow-hidden flex">
                           {(d.primary_image || d.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={d.primary_image || d.image} alt={d.title || ''} className="w-28 h-28 object-cover shrink-0" />
